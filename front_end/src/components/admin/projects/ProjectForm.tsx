@@ -1,6 +1,7 @@
 "use client";
 
 import { useAdminToast } from "@/components/admin/AdminToastProvider";
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { getApiErrorMessage } from "@/services/api";
 
 import { useState, useEffect } from "react";
@@ -147,10 +148,17 @@ export default function ProjectForm({ projectToEdit, onSuccess, onCancel }: Proj
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm">
-      <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-editorial-line bg-editorial-surface p-6 shadow-2xl">
+    <AccessibleDialog
+      isOpen
+      onClose={onCancel}
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm"
+      panelClassName="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-editorial-line bg-editorial-surface p-6 shadow-2xl"
+      ariaLabelledBy="project-form-title"
+      closeDisabled={isSubmitting}
+      closeOnBackdropClick={false}
+    >
         <div className="mb-6 flex items-center justify-between border-b border-editorial-line pb-4">
-          <h2 className="text-2xl font-bold text-editorial-ink">
+          <h2 id="project-form-title" className="text-2xl font-bold text-editorial-ink">
             {projectToEdit ? "✏️ Edit Proyek" : "✨ Tambah Proyek Baru"}
           </h2>
           <button
@@ -308,7 +316,6 @@ export default function ProjectForm({ projectToEdit, onSuccess, onCancel }: Proj
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

@@ -2,9 +2,10 @@
 
 import axios from "axios";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import useSWR from "swr";
 
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { getImageUrl } from "@/lib/utils";
 import { getProjectById } from "@/services/project";
 import type { Project } from "@/types";
@@ -39,22 +40,16 @@ export default function EditorialProjectDetail({ projectId, initialProject }: { 
     setLightboxIndex((index) => index === null ? null : (index + 1) % gallery.length);
   }, [gallery.length]);
 
-  useEffect(() => {
-    if (lightboxIndex === null) return;
-
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeLightbox();
-      if (event.key === "ArrowLeft" && gallery.length > 1) showPrevious();
-      if (event.key === "ArrowRight" && gallery.length > 1) showNext();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [closeLightbox, gallery.length, lightboxIndex, showNext, showPrevious]);
+  const handleLightboxKeyDown = useCallback((event: KeyboardEvent) => {
+    if (gallery.length <= 1) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showPrevious();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showNext();
+    }
+  }, [gallery.length, showNext, showPrevious]);
 
   if (!isValidId) {
     return <ProjectNotFound />;
@@ -271,36 +266,44 @@ export default function EditorialProjectDetail({ projectId, initialProject }: { 
         </section>
       </main>
 
-      {lightboxIndex !== null && gallery[lightboxIndex] && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={`Galeri ${project.title}`} onClick={closeLightbox}>
-          <div className="lightbox__top" onClick={(e) => e.stopPropagation()}>
-            <span className="brand">{project.title}</span>
-            <button className="lightbox__close" type="button" onClick={closeLightbox} aria-label="Tutup lightbox">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-          <div className="lightbox__media" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={getImageUrl(gallery[lightboxIndex].image_url)}
-              alt={gallery[lightboxIndex].caption || `${project.title}, gambar ${lightboxIndex + 1}`}
-            />
-          </div>
-          <div className="lightbox__bottom" onClick={(e) => e.stopPropagation()}>
-            <p className="lightbox__caption">
-              {gallery[lightboxIndex].caption || "Dokumentasi proyek"} · {lightboxIndex + 1}/{gallery.length}
-            </p>
-            {gallery.length > 1 && (
-              <div className="lightbox__controls">
-                <button className="lightbox__control" type="button" onClick={showPrevious} aria-label="Gambar sebelumnya">←</button>
-                <button className="lightbox__control" type="button" onClick={showNext} aria-label="Gambar berikutnya">→</button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <AccessibleDialog
+        isOpen={lightboxIndex !== null && Boolean(gallery[lightboxIndex])}
+        onClose={closeLightbox}
+        overlayClassName="lightbox"
+        ariaLabel={`Galeri ${project.title}`}
+        onKeyDown={handleLightboxKeyDown}
+      >
+        {lightboxIndex !== null && gallery[lightboxIndex] && (
+          <>
+            <div className="lightbox__top" onClick={(e) => e.stopPropagation()}>
+              <span className="brand">{project.title}</span>
+              <button className="lightbox__close" type="button" onClick={closeLightbox} aria-label="Tutup lightbox">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="lightbox__media" onClick={(e) => e.stopPropagation()}>
+              <img
+                src={getImageUrl(gallery[lightboxIndex].image_url)}
+                alt={gallery[lightboxIndex].caption || `${project.title}, gambar ${lightboxIndex + 1}`}
+              />
+            </div>
+            <div className="lightbox__bottom" onClick={(e) => e.stopPropagation()}>
+              <p className="lightbox__caption">
+                {gallery[lightboxIndex].caption || "Dokumentasi proyek"} · {lightboxIndex + 1}/{gallery.length}
+              </p>
+              {gallery.length > 1 && (
+                <div className="lightbox__controls">
+                  <button className="lightbox__control" type="button" onClick={showPrevious} aria-label="Gambar sebelumnya">←</button>
+                  <button className="lightbox__control" type="button" onClick={showNext} aria-label="Gambar berikutnya">→</button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </AccessibleDialog>
     </>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import { EditorialPage, FeedbackState } from "@/components/public/EditorialUI";
 import { useSiteContent } from "@/components/public/SiteContentProvider";
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { getImageUrl } from "@/lib/utils";
 import { getAllSkill } from "@/services/skills";
 import { Skill } from "@/types";
@@ -63,27 +64,14 @@ function SkillDetailModal({
 }) {
   const badge = getCompetencyBadge(skill.level);
 
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [onClose]);
-
   return (
-    <div
-      className="skill-modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="skill-modal-title"
-      onClick={onClose}
+    <AccessibleDialog
+      isOpen
+      onClose={onClose}
+      overlayClassName="skill-modal-overlay"
+      panelClassName="skill-modal-container"
+      ariaLabelledBy="skill-modal-title"
     >
-      <div className="skill-modal-container" onClick={(e) => e.stopPropagation()}>
         <header className="skill-modal-header">
           <div className="skill-modal-title-wrap">
             {skill.icon_url && (
@@ -182,8 +170,7 @@ function SkillDetailModal({
             Tutup
           </button>
         </footer>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }
 
