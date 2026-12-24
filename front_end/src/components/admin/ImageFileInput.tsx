@@ -17,12 +17,16 @@ export default function ImageFileInput({
   accept = "image/png,image/jpeg,image/gif,image/webp",
   maxDimension = 1920,
   quality = 0.82,
+  id,
+  ariaDescribedBy,
 }: {
   file: File | null;
   onChange: (file: File | null) => void;
   accept?: string;
   maxDimension?: number;
   quality?: number;
+  id?: string;
+  ariaDescribedBy?: string;
 }) {
   const notify = useAdminToast();
   const [isCompressing, setIsCompressing] = useState(false);
@@ -69,6 +73,9 @@ export default function ImageFileInput({
     }
   };
 
+  const hintId = id ? `${id}-hint` : undefined;
+  const describedBy = [ariaDescribedBy, hintId].filter(Boolean).join(" ") || undefined;
+
   return (
     <div
       className="rounded-lg border border-dashed border-editorial-line-strong p-4"
@@ -78,17 +85,36 @@ export default function ImageFileInput({
         void selectFile(event.dataTransfer.files[0]);
       }}
     >
-      <label className="block text-sm text-editorial-muted">
-        Pilih atau seret gambar ke sini (otomatis dikompres ke WebP)
-        <input
-          type="file"
-          accept={accept}
-          onChange={(event) => {
-            void selectFile(event.target.files?.[0]);
-          }}
-          className="mt-2 block w-full text-sm text-editorial-ink"
-        />
-      </label>
+      {id ? (
+        <>
+          <p id={hintId} className="text-sm text-editorial-muted">
+            Pilih atau seret gambar ke sini (otomatis dikompres ke WebP)
+          </p>
+          <input
+            id={id}
+            type="file"
+            accept={accept}
+            aria-describedby={describedBy}
+            onChange={(event) => {
+              void selectFile(event.target.files?.[0]);
+            }}
+            className="mt-2 block w-full text-sm text-editorial-ink"
+          />
+        </>
+      ) : (
+        <label className="block text-sm text-editorial-muted">
+          Pilih atau seret gambar ke sini (otomatis dikompres ke WebP)
+          <input
+            type="file"
+            accept={accept}
+            aria-describedby={ariaDescribedBy}
+            onChange={(event) => {
+              void selectFile(event.target.files?.[0]);
+            }}
+            className="mt-2 block w-full text-sm text-editorial-ink"
+          />
+        </label>
+      )}
       {isCompressing && (
         <p className="mt-2 text-xs text-editorial-muted">Mengompres gambar ke WebP...</p>
       )}

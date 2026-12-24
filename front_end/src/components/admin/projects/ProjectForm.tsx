@@ -9,6 +9,7 @@ import { getAllSkill } from "@/services/skills";
 import { Project, Skill } from "@/types";
 import { useObjectUrl } from "@/hooks/useObjectUrl";
 import { getImageUrl } from "@/lib/utils";
+import { FormField } from "@/components/ui/FormField";
 import ImageFileInput from "../ImageFileInput";
 
 interface ProjectFormProps {
@@ -184,94 +185,159 @@ export default function ProjectForm({ projectToEdit, onSuccess, onCancel }: Proj
             </label>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">Judul Proyek *</label>
-              <input
-                type="text" value={fields.title} onChange={setField("title")} required
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">Kategori Proyek *</label>
-              <input
-                type="text" value={fields.category} onChange={setField("category")} required
-                placeholder="Contoh: Full-Stack, AI, IoT"
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">
-                Subjudul <span className="text-xs text-editorial-muted">(Opsional)</span>
-              </label>
-              <input
-                type="text"
-                value={fields.subTitle}
-                onChange={setField("subTitle")}
-                maxLength={150}
-                placeholder="Ringkasan singkat yang tampil pada kartu dan detail project"
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">
-                Gambar Sampul{" "}
-                {projectToEdit
-                  ? <span className="text-xs text-editorial-muted">(Abaikan jika tidak ganti)</span>
-                  : "*"}
-              </label>
-              <ImageFileInput file={image} onChange={setImage} accept="image/png,image/jpeg,image/gif,image/webp" maxDimension={1920} />
-              {imagePreview && <img src={imagePreview} alt="Pratinjau gambar sampul" className="mt-3 max-h-48 w-full rounded border border-editorial-line object-contain" />}
-            </div>
-            <div className="md:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">Deskripsi Proyek *</label>
-              <textarea
-                value={fields.description} onChange={setField("description")} required rows={4}
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">Tech Tags</label>
-              <input
-                type="text" value={fields.techTags} onChange={setField("techTags")}
-                placeholder="Next.js, Flask, MySQL, Docker"
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-              <p className="mt-1 text-xs text-editorial-muted">Pisahkan setiap teknologi dengan koma.</p>
-            </div>
-            <div className="md:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">Alur Arsitektur Project</label>
-              <textarea
-                value={fields.architectureSteps}
-                onChange={setField("architectureSteps")}
-                rows={5}
-                placeholder={"01 | Client Interface | Next.js dan dashboard pengguna\n02 | API & Routing | REST API dan autentikasi\n03 | Data & Hardware | Database dan node IoT"}
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 font-mono text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-              <p className="mt-1 text-xs text-editorial-muted">Satu langkah per baris: nomor | judul | deskripsi. Kosongkan jika blok arsitektur tidak perlu ditampilkan.</p>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">
-                Demo URL <span className="text-xs text-editorial-muted">(Opsional)</span>
-              </label>
-              <input
-                type="url" placeholder="https://..." value={fields.demoUrl} onChange={setField("demoUrl")}
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
+            <FormField
+              label="Judul Proyek *"
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="text" value={fields.title} onChange={setField("title")} required
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
+            <FormField
+              label="Kategori Proyek *"
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="text" value={fields.category} onChange={setField("category")} required
+                  placeholder="Contoh: Full-Stack, AI, IoT"
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
+            <FormField
+              className="md:col-span-2"
+              label={
+                <>
+                  Subjudul <span className="text-xs text-editorial-muted">(Opsional)</span>
+                </>
+              }
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="text"
+                  value={fields.subTitle}
+                  onChange={setField("subTitle")}
+                  maxLength={150}
+                  placeholder="Ringkasan singkat yang tampil pada kartu dan detail project"
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
+            <FormField
+              label={
+                <>
+                  Gambar Sampul{" "}
+                  {projectToEdit
+                    ? <span className="text-xs text-editorial-muted">(Abaikan jika tidak ganti)</span>
+                    : "*"}
+                </>
+              }
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <>
+                  <ImageFileInput
+                    id={controlProps.id}
+                    ariaDescribedBy={controlProps["aria-describedby"]}
+                    file={image}
+                    onChange={setImage}
+                    accept="image/png,image/jpeg,image/gif,image/webp"
+                    maxDimension={1920}
+                  />
+                  {imagePreview && <img src={imagePreview} alt="Pratinjau gambar sampul" className="mt-3 max-h-48 w-full rounded border border-editorial-line object-contain" />}
+                </>
+              )}
+            </FormField>
+            <FormField
+              className="md:col-span-2"
+              label="Deskripsi Proyek *"
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <textarea
+                  {...controlProps}
+                  value={fields.description} onChange={setField("description")} required rows={4}
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
+            <FormField
+              className="md:col-span-2"
+              label="Tech Tags"
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+              helperText="Pisahkan setiap teknologi dengan koma."
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="text" value={fields.techTags} onChange={setField("techTags")}
+                  placeholder="Next.js, Flask, MySQL, Docker"
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
+            <FormField
+              className="md:col-span-2"
+              label="Alur Arsitektur Project"
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+              helperText="Satu langkah per baris: nomor | judul | deskripsi. Kosongkan jika blok arsitektur tidak perlu ditampilkan."
+            >
+              {(controlProps) => (
+                <textarea
+                  {...controlProps}
+                  value={fields.architectureSteps}
+                  onChange={setField("architectureSteps")}
+                  rows={5}
+                  placeholder={"01 | Client Interface | Next.js dan dashboard pengguna\n02 | API & Routing | REST API dan autentikasi\n03 | Data & Hardware | Database dan node IoT"}
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 font-mono text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
+            <FormField
+              label={
+                <>
+                  Demo URL <span className="text-xs text-editorial-muted">(Opsional)</span>
+                </>
+              }
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="url" placeholder="https://..." value={fields.demoUrl} onChange={setField("demoUrl")}
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
             <label className="block md:col-span-2">
               <span className="mb-1 block text-sm font-medium text-editorial-technical">Video demo (YouTube atau tautan MP4/WebM)</span>
               <input type="url" maxLength={500} value={fields.videoUrl} onChange={setField("videoUrl")} placeholder="https://..."
                 className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink" />
             </label>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-editorial-technical">
-                GitHub URL <span className="text-xs text-editorial-muted">(Opsional)</span>
-              </label>
-              <input
-                type="url" placeholder="https://github.com/..." value={fields.githubUrl} onChange={setField("githubUrl")}
-                className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
+            <FormField
+              label={
+                <>
+                  GitHub URL <span className="text-xs text-editorial-muted">(Opsional)</span>
+                </>
+              }
+              labelClassName="mb-1 block text-sm font-medium text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="url" placeholder="https://github.com/..." value={fields.githubUrl} onChange={setField("githubUrl")}
+                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
             <fieldset className="md:col-span-2">
               <legend className="mb-2 text-sm font-medium text-editorial-technical">Skill yang Digunakan</legend>
               <div className="grid max-h-40 grid-cols-1 gap-2 overflow-y-auto rounded border border-editorial-line-strong bg-editorial-paper-deep p-3 sm:grid-cols-2">

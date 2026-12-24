@@ -8,6 +8,7 @@ import { Project } from "@/types";
 import { uploadProjectImage, deleteProjectImage } from "@/services/projectImages";
 // ✅ DRY: Mengimpor getImageUrl dari lib/utils.ts, menghapus definisi lokal
 import { getImageUrl } from "@/lib/utils";
+import { FormField } from "@/components/ui/FormField";
 import {
   compressImageForUpload,
   formatFileSize,
@@ -141,31 +142,45 @@ export default function ProjectGalleryModal({ project, onClose, onRefresh }: Pro
           <div className="mb-8 rounded-xl border border-editorial-line bg-editorial-paper-deep p-4 sm:p-5">
             <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-editorial-technical">Tambah Foto Baru</h4>
             <form onSubmit={handleUpload} className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="w-full sm:flex-1">
-                <label className="mb-1 block text-xs text-editorial-muted">File Gambar * (otomatis dikompres ke WebP)</label>
-                <input
-                  ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" required
-                  onChange={(e) => { void handleFileSelect(e); }}
-                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-1.5 text-editorial-ink file:mr-4 file:rounded file:border-0 file:bg-editorial-action file:px-4 file:py-1 file:text-editorial-on-action hover:file:bg-editorial-action-hover focus:outline-none"
-                />
-                {isCompressing && (
-                  <p className="mt-1 text-xs text-editorial-muted">Mengompres gambar ke WebP...</p>
+              <FormField
+                className="w-full sm:flex-1"
+                label="File Gambar * (otomatis dikompres ke WebP)"
+                labelClassName="mb-1 block text-xs text-editorial-muted"
+              >
+                {(controlProps) => (
+                  <>
+                    <input
+                      {...controlProps}
+                      ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" required
+                      onChange={(e) => { void handleFileSelect(e); }}
+                      className="w-full rounded border border-editorial-line-strong bg-editorial-surface p-1.5 text-editorial-ink file:mr-4 file:rounded file:border-0 file:bg-editorial-action file:px-4 file:py-1 file:text-editorial-on-action hover:file:bg-editorial-action-hover focus:outline-none"
+                    />
+                    {isCompressing && (
+                      <p className="mt-1 text-xs text-editorial-muted">Mengompres gambar ke WebP...</p>
+                    )}
+                    {!isCompressing && uploadFile && (
+                      <p className="mt-1 truncate text-xs text-editorial-technical">
+                        {uploadFile.name} ({formatFileSize(uploadFile.size)})
+                      </p>
+                    )}
+                  </>
                 )}
-                {!isCompressing && uploadFile && (
-                  <p className="mt-1 truncate text-xs text-editorial-technical">
-                    {uploadFile.name} ({formatFileSize(uploadFile.size)})
-                  </p>
+              </FormField>
+              <FormField
+                className="w-full sm:flex-1"
+                label="Caption (Opsional)"
+                labelClassName="mb-1 block text-xs text-editorial-muted"
+              >
+                {(controlProps) => (
+                  <input
+                    {...controlProps}
+                    type="text" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)}
+                    maxLength={255}
+                    placeholder="Contoh: Tampilan Login"
+                    className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-2 text-sm text-editorial-ink focus:border-editorial-technical outline-none"
+                  />
                 )}
-              </div>
-              <div className="w-full sm:flex-1">
-                <label className="mb-1 block text-xs text-editorial-muted">Caption (Opsional)</label>
-                <input
-                  type="text" value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)}
-                  maxLength={255}
-                  placeholder="Contoh: Tampilan Login"
-                  className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-2 text-sm text-editorial-ink focus:border-editorial-technical outline-none"
-                />
-              </div>
+              </FormField>
               <button
                 type="submit" disabled={isUploading || isCompressing || !uploadFile}
                 className="min-h-11 w-full rounded bg-editorial-action px-6 py-2 text-sm font-medium text-editorial-on-action transition hover:bg-editorial-action-hover disabled:opacity-50 sm:w-auto sm:text-base"

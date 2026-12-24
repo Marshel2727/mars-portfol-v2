@@ -6,6 +6,7 @@ import { login } from "@/services/auth";
 import { getApiErrorMessage } from "@/services/api";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import NetworkBackground from "@/components/public/NetworkBackground";
+import { FormField } from "@/components/ui/FormField";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -56,31 +57,33 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium ">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              required
-            />
-          </div>
+          <FormField label="Email" labelClassName="mb-1 block text-sm font-medium">
+            {(controlProps) => (
+              <input
+                {...controlProps}
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                required
+              />
+            )}
+          </FormField>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              required
-            />
-          </div>
+          <FormField label="Password" labelClassName="mb-1 block text-sm font-medium">
+            {(controlProps) => (
+              <input
+                {...controlProps}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-2 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                required
+              />
+            )}
+          </FormField>
 
           <button
             type="submit"

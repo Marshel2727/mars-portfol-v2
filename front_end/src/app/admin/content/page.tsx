@@ -8,6 +8,7 @@ import { DEFAULT_SITE_CONTENT, mergeSiteContent, SiteContent } from "@/lib/siteC
 import { getSiteContent, updateSiteContent } from "@/services/siteContent";
 import ContentFields from "@/components/admin/ContentFields";
 import { useAdminToast } from "@/components/admin/AdminToastProvider";
+import { FormField } from "@/components/ui/FormField";
 
 type TabKey = "hero" | "profile" | "brief" | "metrics" | "capabilities" | "timeline" | "resume" | "social" | "pages";
 
@@ -185,90 +186,104 @@ export default function AdminContentPage() {
                 <p className="text-xs text-editorial-muted">Teks utama yang pertama kali dilihat oleh pengunjung website.</p>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                  Judul Utama Hero (Hero Title)
-                </label>
-                <input
-                  type="text"
-                  value={draft.home.hero_title}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, home: { ...prev.home, hero_title: e.target.value } }))
-                  }
-                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                  placeholder="Membangun software yang terhubung dengan dunia nyata."
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                  Deskripsi Singkat Hero (Hero Description)
-                </label>
-                <textarea
-                  rows={3}
-                  value={draft.home.hero_description}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, home: { ...prev.home, hero_description: e.target.value } }))
-                  }
-                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                  placeholder="Penjelasan keahlian dan nilai unik Anda..."
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                  Label Status Ketersediaan (Availability Status)
-                </label>
-                <input
-                  type="text"
-                  value={draft.global.availability_label}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, global: { ...prev.global, availability_label: e.target.value } }))
-                  }
-                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                  placeholder="TERBUKA UNTUK KOLABORASI & PROYEK"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                  Daftar Teknologi Utama di Hero (Core Tech Stack)
-                </label>
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {draft.home.tech_stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-editorial-line-strong bg-editorial-paper-deep px-2.5 py-1 text-xs font-semibold text-editorial-ink"
-                    >
-                      {tech}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveTech(tech)}
-                        className="text-editorial-muted hover:text-editorial-danger"
-                        title={`Hapus ${tech}`}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                </div>
-
-                <form onSubmit={handleAddTech} className="flex max-w-sm gap-2">
+              <FormField
+                label="Judul Utama Hero (Hero Title)"
+                labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              >
+                {(controlProps) => (
                   <input
+                    {...controlProps}
                     type="text"
-                    value={newTech}
-                    onChange={(e) => setNewTech(e.target.value)}
-                    placeholder="Tambah teknologi baru (cth: Docker)..."
-                    className="flex-1 rounded-lg border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none"
+                    value={draft.home.hero_title}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, home: { ...prev.home, hero_title: e.target.value } }))
+                    }
+                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                    placeholder="Membangun software yang terhubung dengan dunia nyata."
                   />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-editorial-technical bg-editorial-surface px-3 py-1.5 text-xs font-bold text-editorial-technical transition hover:bg-editorial-paper-deep"
-                  >
-                    + Tambah
-                  </button>
-                </form>
-              </div>
+                )}
+              </FormField>
+
+              <FormField
+                label="Deskripsi Singkat Hero (Hero Description)"
+                labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              >
+                {(controlProps) => (
+                  <textarea
+                    {...controlProps}
+                    rows={3}
+                    value={draft.home.hero_description}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, home: { ...prev.home, hero_description: e.target.value } }))
+                    }
+                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                    placeholder="Penjelasan keahlian dan nilai unik Anda..."
+                  />
+                )}
+              </FormField>
+
+              <FormField
+                label="Label Status Ketersediaan (Availability Status)"
+                labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              >
+                {(controlProps) => (
+                  <input
+                    {...controlProps}
+                    type="text"
+                    value={draft.global.availability_label}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, global: { ...prev.global, availability_label: e.target.value } }))
+                    }
+                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                    placeholder="TERBUKA UNTUK KOLABORASI & PROYEK"
+                  />
+                )}
+              </FormField>
+
+              <FormField
+                label="Daftar Teknologi Utama di Hero (Core Tech Stack)"
+                labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              >
+                {(controlProps) => (
+                  <>
+                    <div className="mb-3 flex flex-wrap gap-2">
+                      {draft.home.tech_stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-editorial-line-strong bg-editorial-paper-deep px-2.5 py-1 text-xs font-semibold text-editorial-ink"
+                        >
+                          {tech}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTech(tech)}
+                            className="text-editorial-muted hover:text-editorial-danger"
+                            title={`Hapus ${tech}`}
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+
+                    <form onSubmit={handleAddTech} className="flex max-w-sm gap-2">
+                      <input
+                        {...controlProps}
+                        type="text"
+                        value={newTech}
+                        onChange={(e) => setNewTech(e.target.value)}
+                        placeholder="Tambah teknologi baru (cth: Docker)..."
+                        className="flex-1 rounded-lg border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-lg border border-editorial-technical bg-editorial-surface px-3 py-1.5 text-xs font-bold text-editorial-technical transition hover:bg-editorial-paper-deep"
+                      >
+                        + Tambah
+                      </button>
+                    </form>
+                  </>
+                )}
+              </FormField>
             </div>
           )}
 
@@ -280,64 +295,76 @@ export default function AdminContentPage() {
                 <p className="text-xs text-editorial-muted">Pengaturan narasi filosofi dan fokus disiplin rekayasa.</p>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                  Fokus Disiplin (Profile Discipline Tag)
-                </label>
-                <input
-                  type="text"
-                  value={draft.home.profile_discipline}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, home: { ...prev.home, profile_discipline: e.target.value } }))
-                  }
-                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                  placeholder="Full-Stack Web & IoT Systems Engineer"
-                />
-              </div>
+              <FormField
+                label="Fokus Disiplin (Profile Discipline Tag)"
+                labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              >
+                {(controlProps) => (
+                  <input
+                    {...controlProps}
+                    type="text"
+                    value={draft.home.profile_discipline}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, home: { ...prev.home, profile_discipline: e.target.value } }))
+                    }
+                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                    placeholder="Full-Stack Web & IoT Systems Engineer"
+                  />
+                )}
+              </FormField>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                  Bio Singkat Beranda (Fallback Bio)
-                </label>
-                <textarea
-                  rows={3}
-                  value={draft.home.profile_fallback_bio}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, home: { ...prev.home, profile_fallback_bio: e.target.value } }))
-                  }
-                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                />
-              </div>
+              <FormField
+                label="Bio Singkat Beranda (Fallback Bio)"
+                labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              >
+                {(controlProps) => (
+                  <textarea
+                    {...controlProps}
+                    rows={3}
+                    value={draft.home.profile_fallback_bio}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, home: { ...prev.home, profile_fallback_bio: e.target.value } }))
+                    }
+                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                  />
+                )}
+              </FormField>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                    Label Kutipan Filosofi
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.home.principle_label}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, home: { ...prev.home, principle_label: e.target.value } }))
-                    }
-                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                    placeholder="ENGINEERING PHILOSOPHY"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                    Isi Kutipan / Prinsip Rekayasa
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.home.principle_text}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, home: { ...prev.home, principle_text: e.target.value } }))
-                    }
-                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-                    placeholder="Clarity first. Complexity stays behind the interface."
-                  />
-                </div>
+                <FormField
+                  label="Label Kutipan Filosofi"
+                  labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+                >
+                  {(controlProps) => (
+                    <input
+                      {...controlProps}
+                      type="text"
+                      value={draft.home.principle_label}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, home: { ...prev.home, principle_label: e.target.value } }))
+                      }
+                      className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                      placeholder="ENGINEERING PHILOSOPHY"
+                    />
+                  )}
+                </FormField>
+                <FormField
+                  label="Isi Kutipan / Prinsip Rekayasa"
+                  labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+                >
+                  {(controlProps) => (
+                    <input
+                      {...controlProps}
+                      type="text"
+                      value={draft.home.principle_text}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, home: { ...prev.home, principle_text: e.target.value } }))
+                      }
+                      className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface px-3.5 py-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                      placeholder="Clarity first. Complexity stays behind the interface."
+                    />
+                  )}
+                </FormField>
               </div>
             </div>
           )}
@@ -366,30 +393,36 @@ export default function AdminContentPage() {
                     className="flex flex-col gap-3 rounded-lg border border-editorial-line bg-editorial-paper-deep/40 p-4 sm:flex-row sm:items-start"
                   >
                     <div className="flex-1 space-y-3">
-                      <div>
-                        <label className="mb-1 block text-xs font-bold text-editorial-technical">
-                          Nama Kategori Layanan
-                        </label>
-                        <input
-                          type="text"
-                          value={type.label}
-                          onChange={(e) => handleUpdateProjectType(index, "label", e.target.value)}
-                          className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none"
-                          placeholder="Web Application"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-bold text-editorial-technical">
-                          Deskripsi Ekspektasi Klien
-                        </label>
-                        <input
-                          type="text"
-                          value={type.description}
-                          onChange={(e) => handleUpdateProjectType(index, "description", e.target.value)}
-                          className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none"
-                          placeholder="Aplikasi web interaktif dengan performa tinggi..."
-                        />
-                      </div>
+                      <FormField
+                        label="Nama Kategori Layanan"
+                        labelClassName="mb-1 block text-xs font-bold text-editorial-technical"
+                      >
+                        {(controlProps) => (
+                          <input
+                            {...controlProps}
+                            type="text"
+                            value={type.label}
+                            onChange={(e) => handleUpdateProjectType(index, "label", e.target.value)}
+                            className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none"
+                            placeholder="Web Application"
+                          />
+                        )}
+                      </FormField>
+                      <FormField
+                        label="Deskripsi Ekspektasi Klien"
+                        labelClassName="mb-1 block text-xs font-bold text-editorial-technical"
+                      >
+                        {(controlProps) => (
+                          <input
+                            {...controlProps}
+                            type="text"
+                            value={type.description}
+                            onChange={(e) => handleUpdateProjectType(index, "description", e.target.value)}
+                            className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm text-editorial-ink focus:border-editorial-technical focus:outline-none"
+                            placeholder="Aplikasi web interaktif dengan performa tinggi..."
+                          />
+                        )}
+                      </FormField>
                     </div>
 
                     {draft.home.project_types.length > 1 && (
@@ -422,26 +455,36 @@ export default function AdminContentPage() {
                 {draft.home.metrics.map((metric, index) => (
                   <div key={index} className="space-y-3 rounded-lg border border-editorial-line bg-editorial-paper-deep/40 p-4">
                     <span className="text-xs font-bold text-editorial-muted">Metrik #{index + 1}</span>
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-editorial-technical">Nilai / Angka</label>
-                      <input
-                        type="text"
-                        value={metric.value}
-                        onChange={(e) => handleUpdateMetric(index, "value", e.target.value)}
-                        className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm font-bold text-editorial-ink focus:border-editorial-technical focus:outline-none"
-                        placeholder="03 / 100% / AUTO_PROJECT_COUNT"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-editorial-technical">Keterangan Label</label>
-                      <input
-                        type="text"
-                        value={metric.label}
-                        onChange={(e) => handleUpdateMetric(index, "label", e.target.value)}
-                        className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-xs text-editorial-ink focus:border-editorial-technical focus:outline-none"
-                        placeholder="Pilar Rekayasa..."
-                      />
-                    </div>
+                    <FormField
+                      label="Nilai / Angka"
+                      labelClassName="mb-1 block text-xs font-bold text-editorial-technical"
+                    >
+                      {(controlProps) => (
+                        <input
+                          {...controlProps}
+                          type="text"
+                          value={metric.value}
+                          onChange={(e) => handleUpdateMetric(index, "value", e.target.value)}
+                          className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-sm font-bold text-editorial-ink focus:border-editorial-technical focus:outline-none"
+                          placeholder="03 / 100% / AUTO_PROJECT_COUNT"
+                        />
+                      )}
+                    </FormField>
+                    <FormField
+                      label="Keterangan Label"
+                      labelClassName="mb-1 block text-xs font-bold text-editorial-technical"
+                    >
+                      {(controlProps) => (
+                        <input
+                          {...controlProps}
+                          type="text"
+                          value={metric.label}
+                          onChange={(e) => handleUpdateMetric(index, "label", e.target.value)}
+                          className="w-full rounded border border-editorial-line-strong bg-editorial-surface px-3 py-1.5 text-xs text-editorial-ink focus:border-editorial-technical focus:outline-none"
+                          placeholder="Pilar Rekayasa..."
+                        />
+                      )}
+                    </FormField>
                   </div>
                 ))}
               </div>

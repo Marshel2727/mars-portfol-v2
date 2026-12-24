@@ -9,6 +9,7 @@ import { getAllProjects } from "@/services/project";
 import { Project, Skill } from "@/types";
 import { getImageUrl } from "@/lib/utils";
 import { useObjectUrl } from "@/hooks/useObjectUrl";
+import { FormField } from "@/components/ui/FormField";
 import {
   compressImageForUpload,
   formatFileSize,
@@ -191,139 +192,162 @@ export default function SkillForm({ skillToEdit, onSuccess, onCancel }: SkillFor
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Nama Skill */}
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Nama Skill / Teknologi *
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                placeholder="Contoh: ESP32, Next.js, Python"
-                className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
+            <FormField
+              label="Nama Skill / Teknologi *"
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  placeholder="Contoh: ESP32, Next.js, Python"
+                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
 
             {/* Tingkat Kemahiran */}
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Tingkat Kemahiran / Level *
-              </label>
-              <select
-                value={level}
-                onChange={(e) => setLevel(e.target.value)}
-                className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              >
-                <option value="expert">Core Stack (Expert / Rekayasa Utama)</option>
-                <option value="advanced">Advanced (Produksi & Arsitektur)</option>
-                <option value="intermediate">Proficient (Menengah / Terampil)</option>
-                <option value="beginner">Working Knowledge (Dasar / Pemahaman)</option>
-              </select>
-            </div>
+            <FormField
+              label="Tingkat Kemahiran / Level *"
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+            >
+              {(controlProps) => (
+                <select
+                  {...controlProps}
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                >
+                  <option value="expert">Core Stack (Expert / Rekayasa Utama)</option>
+                  <option value="advanced">Advanced (Produksi & Arsitektur)</option>
+                  <option value="intermediate">Proficient (Menengah / Terampil)</option>
+                  <option value="beginner">Working Knowledge (Dasar / Pemahaman)</option>
+                </select>
+              )}
+            </FormField>
 
             {/* Kategori */}
-            <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Kategori Disiplin *
-              </label>
-              <input
-                type="text"
-                list="category-suggestions"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                required
-                placeholder="Pilih atau ketik kategori (cth: Hardware & IoT)"
-                className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-              <datalist id="category-suggestions">
-                <option value="Hardware & IoT" />
-                <option value="Frontend Systems" />
-                <option value="Backend & API" />
-                <option value="Database & Cloud" />
-                <option value="DevOps & Tools" />
-                <option value="Mobile & Embedded" />
-              </datalist>
-            </div>
+            <FormField
+              className="md:col-span-2"
+              label="Kategori Disiplin *"
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+            >
+              {(controlProps) => (
+                <>
+                  <input
+                    {...controlProps}
+                    type="text"
+                    list="category-suggestions"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    required
+                    placeholder="Pilih atau ketik kategori (cth: Hardware & IoT)"
+                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                  />
+                  <datalist id="category-suggestions">
+                    <option value="Hardware & IoT" />
+                    <option value="Frontend Systems" />
+                    <option value="Backend & API" />
+                    <option value="Database & Cloud" />
+                    <option value="DevOps & Tools" />
+                    <option value="Mobile & Embedded" />
+                  </datalist>
+                </>
+              )}
+            </FormField>
 
             {/* Kapabilitas Teknis & Ekosistem */}
-            <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Kapabilitas Teknis & Ekosistem (Detail Spesifikasi)
-              </label>
-              <textarea
-                rows={2}
-                value={detail}
-                onChange={(event) => setDetail(event.target.value)}
-                maxLength={180}
-                placeholder="Contoh: FreeRTOS, MQTT, I2C/SPI Sensor Nodes, Power Optimization, PlatformIO"
-                className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-              <p className="mt-1 text-xs text-editorial-muted">
-                Teks ini akan muncul saat pengunjung mengklik kartu skill untuk melihat lembar spesifikasi teknis.
-              </p>
-            </div>
+            <FormField
+              className="md:col-span-2"
+              label="Kapabilitas Teknis & Ekosistem (Detail Spesifikasi)"
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+              helperText="Teks ini akan muncul saat pengunjung mengklik kartu skill untuk melihat lembar spesifikasi teknis."
+            >
+              {(controlProps) => (
+                <textarea
+                  {...controlProps}
+                  rows={2}
+                  value={detail}
+                  onChange={(event) => setDetail(event.target.value)}
+                  maxLength={180}
+                  placeholder="Contoh: FreeRTOS, MQTT, I2C/SPI Sensor Nodes, Power Optimization, PlatformIO"
+                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
 
             {/* Status Pengalaman */}
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Status / Lama Pengalaman
-              </label>
-              <input
-                type="text"
-                value={yearsExperience}
-                onChange={(event) => setYearsExperience(event.target.value)}
-                maxLength={50}
-                placeholder="Contoh: 3+ Tahun / Production Ready"
-                className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
+            <FormField
+              label="Status / Lama Pengalaman"
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="text"
+                  value={yearsExperience}
+                  onChange={(event) => setYearsExperience(event.target.value)}
+                  maxLength={50}
+                  placeholder="Contoh: 3+ Tahun / Production Ready"
+                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
 
             {/* Urutan Tampil */}
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Urutan Tampil (Display Order)
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="9999"
-                value={displayOrder}
-                onChange={(event) => setDisplayOrder(event.target.value)}
-                className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
-              />
-            </div>
+            <FormField
+              label="Urutan Tampil (Display Order)"
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+            >
+              {(controlProps) => (
+                <input
+                  {...controlProps}
+                  type="number"
+                  min="0"
+                  max="9999"
+                  value={displayOrder}
+                  onChange={(event) => setDisplayOrder(event.target.value)}
+                  className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical"
+                />
+              )}
+            </FormField>
 
             {/* Upload Icon & Preview */}
-            <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-semibold text-editorial-technical">
-                Ikon / Logo Teknologi {skillToEdit ? "(Opsional jika tidak ganti)" : "*"}
-              </label>
-              <div className="flex items-center gap-4">
-                {imagePreview && (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-editorial-line bg-editorial-paper-deep p-2 shadow-inner">
-                    <img src={imagePreview} alt="Preview" className="h-full w-full object-contain" />
+            <FormField
+              className="md:col-span-2"
+              label={`Ikon / Logo Teknologi ${skillToEdit ? "(Opsional jika tidak ganti)" : "*"}`}
+              labelClassName="mb-1.5 block text-sm font-semibold text-editorial-technical"
+            >
+              {(controlProps) => (
+                <div className="flex items-center gap-4">
+                  {imagePreview && (
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-editorial-line bg-editorial-paper-deep p-2 shadow-inner">
+                      <img src={imagePreview} alt="Preview" className="h-full w-full object-contain" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <input
+                      {...controlProps}
+                      type="file"
+                      accept="image/png,image/jpeg,image/gif,image/webp"
+                      onChange={(event) => { void handleImageChange(event); }}
+                      className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink file:mr-4 file:rounded-md file:border-0 file:bg-editorial-action file:px-4 file:py-1.5 file:text-xs file:font-bold file:text-editorial-on-action hover:file:bg-editorial-action-hover focus:outline-none"
+                    />
+                    {isCompressing && (
+                      <p className="mt-1 text-xs text-editorial-muted">Mengompres ikon ke WebP...</p>
+                    )}
+                    {!isCompressing && image && (
+                      <p className="mt-1 truncate text-xs text-editorial-technical">
+                        {image.name} ({formatFileSize(image.size)})
+                      </p>
+                    )}
                   </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <input
-                    id="skill-image-upload"
-                    type="file"
-                    accept="image/png,image/jpeg,image/gif,image/webp"
-                    onChange={(event) => { void handleImageChange(event); }}
-                    className="w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2 text-editorial-ink file:mr-4 file:rounded-md file:border-0 file:bg-editorial-action file:px-4 file:py-1.5 file:text-xs file:font-bold file:text-editorial-on-action hover:file:bg-editorial-action-hover focus:outline-none"
-                  />
-                  {isCompressing && (
-                    <p className="mt-1 text-xs text-editorial-muted">Mengompres ikon ke WebP...</p>
-                  )}
-                  {!isCompressing && image && (
-                    <p className="mt-1 truncate text-xs text-editorial-technical">
-                      {image.name} ({formatFileSize(image.size)})
-                    </p>
-                  )}
                 </div>
-              </div>
-            </div>
+              )}
+            </FormField>
 
             {/* Project Terkait */}
             <fieldset className="md:col-span-2">
