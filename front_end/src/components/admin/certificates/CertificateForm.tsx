@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useAdminToast } from "@/components/admin/AdminToastProvider";
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { useObjectUrl } from "@/hooks/useObjectUrl";
 import {
   compressImageForUpload,
@@ -82,16 +83,6 @@ export default function CertificateForm({
   const compressRequestRef = useRef(0);
 
   const objectUrl = useObjectUrl(file);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isSubmitting) {
-        onCancel();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isSubmitting, onCancel]);
 
   const setField =
     (key: keyof ReturnType<typeof buildInitialFields>) =>
@@ -250,13 +241,15 @@ export default function CertificateForm({
     "w-full rounded-lg border border-editorial-line-strong bg-editorial-surface p-2.5 text-editorial-ink focus:border-editorial-technical focus:outline-none focus:ring-1 focus:ring-editorial-technical";
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="certificate-form-title"
+    <AccessibleDialog
+      isOpen
+      onClose={onCancel}
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm"
+      panelClassName="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-editorial-line bg-editorial-surface p-6 shadow-2xl sm:p-8"
+      ariaLabelledBy="certificate-form-title"
+      closeDisabled={isSubmitting}
+      closeOnBackdropClick={false}
     >
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-editorial-line bg-editorial-surface p-6 shadow-2xl sm:p-8">
         <div className="mb-6 flex items-center justify-between border-b border-editorial-line pb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-editorial-technical">
@@ -572,7 +565,6 @@ export default function CertificateForm({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

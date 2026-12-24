@@ -1,6 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+const emptySubscribe = () => () => {};
+
+function useIsClient(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 export interface ToastProps {
   message: string;
@@ -17,6 +28,8 @@ export default function Toast({
   onClose,
   durationMs = 4000,
 }: ToastProps) {
+  const isClient = useIsClient();
+
   useEffect(() => {
     if (!isVisible) return;
     const timer = setTimeout(() => {
@@ -25,10 +38,15 @@ export default function Toast({
     return () => clearTimeout(timer);
   }, [isVisible, durationMs, onClose]);
 
-  if (!isVisible) return null;
+  if (!isVisible || !isClient) return null;
 
-  return (
-    <div className={`toast-container toast-container--${type}`} role="status" aria-live="polite">
+  return createPortal(
+    <div
+      data-toast-container="true"
+      className={`toast-container toast-container--${type}`}
+      role="status"
+      aria-live="polite"
+    >
       <div className="toast-icon">
         {type === "success" && "✓"}
         {type === "error" && "✕"}
@@ -38,6 +56,7 @@ export default function Toast({
       <button type="button" className="toast-close" onClick={onClose} aria-label="Tutup notifikasi">
         ×
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }

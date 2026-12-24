@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { safePublicHref } from "@/lib/publicLinks";
 import { getImageUrl } from "@/lib/utils";
 
@@ -15,39 +15,6 @@ interface ResumeModalProps {
 
 export default function ResumeModal({ isOpen, onClose, cvUrl, fullName }: ResumeModalProps) {
   const content = useSiteContent();
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const dialog = dialogRef.current;
-    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]') || []);
-    (focusable()[0] || dialog)?.focus();
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Tab") {
-        const elements = focusable();
-        const first = elements[0];
-        const last = elements[elements.length - 1];
-        if (!first) { e.preventDefault(); dialog?.focus(); return; }
-        if (e.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
-          e.preventDefault(); last.focus();
-        } else if (!e.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
-          e.preventDefault(); first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus();
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const candidateCvUrl = cvUrl?.trim() || content.resume.fallback_cv_url.trim();
   const validCvUrl = candidateCvUrl === "/Marshel_CV_Fullstack_IoT.pdf" ? undefined : safePublicHref(candidateCvUrl);
@@ -55,8 +22,13 @@ export default function ResumeModal({ isOpen, onClose, cvUrl, fullName }: Resume
   const modalTitle = content.resume.title_template.replace("{name}", fullName || "Marshel");
 
   return (
-    <div ref={dialogRef} tabIndex={-1} className="resume-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Curriculum Vitae Viewer">
-      <div className="resume-modal-container" onClick={(e) => e.stopPropagation()}>
+    <AccessibleDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      overlayClassName="resume-modal-overlay"
+      panelClassName="resume-modal-container"
+      ariaLabel="Curriculum Vitae Viewer"
+    >
         <header className="resume-modal-header">
           <div>
             <p className="eyebrow eyebrow--technical" style={{ fontSize: 12 }}>{content.resume.eyebrow}</p>
@@ -103,7 +75,6 @@ export default function ResumeModal({ isOpen, onClose, cvUrl, fullName }: Resume
             {content.resume.close_label}
           </button>
         </footer>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

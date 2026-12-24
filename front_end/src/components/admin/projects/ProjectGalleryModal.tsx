@@ -1,6 +1,7 @@
 "use client";
 
 import { useAdminToast } from "@/components/admin/AdminToastProvider";
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { getApiErrorMessage } from "@/services/api";
 
 import { useState, useRef } from "react";
@@ -112,10 +113,16 @@ export default function ProjectGalleryModal({ project, onClose, onRefresh }: Pro
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm sm:p-6">
-      <div className="flex max-h-[95vh] w-full max-w-4xl flex-col rounded-2xl border border-editorial-line bg-editorial-surface shadow-2xl">
+    <AccessibleDialog
+      isOpen
+      onClose={onClose}
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm sm:p-6"
+      panelClassName="flex max-h-[95vh] w-full max-w-4xl flex-col rounded-2xl border border-editorial-line bg-editorial-surface shadow-2xl"
+      ariaLabelledBy="project-gallery-modal-title"
+      closeDisabled={isUploading}
+    >
         <div className="flex items-center justify-between border-b border-editorial-line p-4 sm:p-6">
-          <h3 className="text-lg font-bold text-editorial-ink sm:text-xl">
+          <h3 id="project-gallery-modal-title" className="text-lg font-bold text-editorial-ink sm:text-xl">
             Kelola Galeri: <span className="text-editorial-technical">{project.title}</span>
           </h3>
           <button
@@ -209,7 +216,6 @@ export default function ProjectGalleryModal({ project, onClose, onRefresh }: Pro
             </p>
           )}
         </div>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

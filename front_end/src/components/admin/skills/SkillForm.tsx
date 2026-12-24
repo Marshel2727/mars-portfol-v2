@@ -1,6 +1,7 @@
 "use client";
 
 import { useAdminToast } from "@/components/admin/AdminToastProvider";
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { getApiErrorMessage } from "@/services/api";
 
 import { useState, useEffect, useRef } from "react";
@@ -167,12 +168,19 @@ export default function SkillForm({ skillToEdit, onSuccess, onCancel }: SkillFor
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm">
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-editorial-line bg-editorial-surface p-6 shadow-2xl sm:p-8">
+    <AccessibleDialog
+      isOpen
+      onClose={onCancel}
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-editorial-overlay p-4 backdrop-blur-sm"
+      panelClassName="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-editorial-line bg-editorial-surface p-6 shadow-2xl sm:p-8"
+      ariaLabelledBy="skill-form-title"
+      closeDisabled={isSubmitting}
+      closeOnBackdropClick={false}
+    >
         <div className="mb-6 flex items-center justify-between border-b border-editorial-line pb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-editorial-technical">Skill Management</p>
-            <h2 className="text-2xl font-bold text-editorial-ink">
+            <h2 id="skill-form-title" className="text-2xl font-bold text-editorial-ink">
               {skillToEdit ? `✏️ Edit Spesifikasi: ${skillToEdit.name}` : "✨ Tambah Skill & Spesifikasi Baru"}
             </h2>
           </div>
@@ -380,7 +388,6 @@ export default function SkillForm({ skillToEdit, onSuccess, onCancel }: SkillFor
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </AccessibleDialog>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import AccessibleDialog from "@/components/ui/AccessibleDialog";
 import { safePublicHref } from "@/lib/publicLinks";
 import { getImageUrl } from "@/lib/utils";
 import { Certificate } from "@/types";
@@ -18,76 +19,44 @@ function CertificatePreviewModal({
   verifyLabel: string;
   onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenCloseRef = useRef<HTMLButtonElement>(null);
+  const fullscreenTriggerRef = useRef<HTMLButtonElement>(null);
+  const prevFullscreenRef = useRef(false);
 
   useEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const dialog = dialogRef.current;
-    const focusable = () =>
-      Array.from(
-        dialog?.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), iframe, [tabindex="0"]',
-        ) || [],
-      );
-    (focusable()[0] || dialog)?.focus();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (isFullscreen) {
-          setIsFullscreen(false);
-        } else {
-          onClose();
-        }
-      }
-      if (e.key === "Tab") {
-        const elements = focusable();
-        const first = elements[0];
-        const last = elements[elements.length - 1];
-        if (!first) {
-          e.preventDefault();
-          dialog?.focus();
-          return;
-        }
-        if (e.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus();
-    };
-  }, [onClose, isFullscreen]);
+    if (isFullscreen && !prevFullscreenRef.current) {
+      fullscreenCloseRef.current?.focus();
+    } else if (!isFullscreen && prevFullscreenRef.current) {
+      fullscreenTriggerRef.current?.focus();
+    }
+    prevFullscreenRef.current = isFullscreen;
+  }, [isFullscreen]);
 
   const rawFileUrl = getImageUrl(cert.file_url);
   const fileUrl = rawFileUrl ? safePublicHref(rawFileUrl) : undefined;
   const verifyHref = cert.credential_url ? safePublicHref(cert.credential_url) : undefined;
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      className="resume-modal-overlay certificate-modal-overlay"
-      onClick={() => {
+    <AccessibleDialog
+      isOpen
+      onClose={onClose}
+      overlayClassName="resume-modal-overlay certificate-modal-overlay"
+      ariaLabelledBy={isFullscreen ? undefined : "certificate-modal-title"}
+      ariaLabel={isFullscreen ? `Tampilan penuh sertifikat ${cert.title}` : undefined}
+      onEscapeKeyDown={(event) => {
+        if (isFullscreen) {
+          event.preventDefault();
+          setIsFullscreen(false);
+        }
+      }}
+      onBackdropClick={() => {
         if (isFullscreen) {
           setIsFullscreen(false);
         } else {
           onClose();
         }
       }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="certificate-modal-title"
     >
       {isFullscreen && fileUrl && cert.file_type === "image" ? (
         <div
@@ -95,6 +64,7 @@ function CertificatePreviewModal({
           onClick={(e) => e.stopPropagation()}
         >
           <button
+            ref={fullscreenCloseRef}
             type="button"
             className="resume-modal-close certificate-fullscreen-close"
             onClick={() => setIsFullscreen(false)}
@@ -151,6 +121,7 @@ function CertificatePreviewModal({
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
               {fileUrl && cert.file_type === "image" && (
                 <button
+                  ref={fullscreenTriggerRef}
                   type="button"
                   className="button button--secondary"
                   style={{ minHeight: 36, padding: "6px 12px", fontSize: 12 }}
@@ -317,7 +288,7 @@ function CertificatePreviewModal({
           </footer>
         </div>
       )}
-    </div>
+    </AccessibleDialog>
   );
 }
 
